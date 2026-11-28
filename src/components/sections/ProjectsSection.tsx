@@ -47,6 +47,25 @@ export interface PipelineNode {
   icon: 'webhook' | 'cpu' | 'database' | 'message';
 }
 
+export interface PowerBIEmbedConfig {
+  /** Native canvas aspect ratio (width / height) for this specific dashboard */
+  aspectRatio: number;
+  /** Height in px of Power BI's bottom zoom/navigation chrome bar on desktop */
+  chromeBottomPx: number;
+  /** Height in px of Power BI's bottom chrome bar on mobile viewports */
+  mobileChromeBottomPx?: number;
+  /** Canvas background color shown behind the dashboard/preview frame */
+  canvasBg: string;
+  /** Optional CSS object-position for preview placement */
+  previewPosition?: string;
+  /** Optional inset offsets in px for independent crop/alignment tuning */
+  iframeOffsetPx?: { top?: number; right?: number; bottom?: number; left?: number };
+  /** Short specification label displayed in the companion telemetry bar */
+  canvasSpecLabel?: string;
+  /** Per-dashboard interactive guidance shown below the sandbox canvas */
+  sandboxHint?: string;
+}
+
 export interface ProjectSpec {
   id: string;
   index: string;
@@ -63,10 +82,19 @@ export interface ProjectSpec {
   stack: string[];
   previewImage: string;
   embedUrl?: string;
+  embedConfig?: PowerBIEmbedConfig;
   liveUrl: string;
   liveCtaLabel: string;
   pipelineNodes?: PipelineNode[];
 }
+
+const DEFAULT_POWERBI_EMBED_CONFIG: PowerBIEmbedConfig = {
+  aspectRatio: 16 / 9,
+  chromeBottomPx: 60,
+  mobileChromeBottomPx: 60,
+  canvasBg: '#050810',
+  previewPosition: 'center center',
+};
 
 export const PROJECTS: ProjectSpec[] = [
   {
@@ -90,6 +118,16 @@ export const PROJECTS: ProjectSpec[] = [
     previewImage: '/images/dashboard-previews/Macro & Micro Level Analysis.webp',
     embedUrl:
       'https://app.powerbi.com/view?r=eyJrIjoiNTg1OTYwMWYtNTdiZi00YjU2LWI3ZWMtMjkxZGZlMGYwZTVkIiwidCI6IjE4YjExOTE3LTU2NGQtNDJhYi05M2M4LWMxY2JhZDlhNjRiMiJ9&pageName=ReportSection',
+    embedConfig: {
+      aspectRatio: 16 / 9,
+      chromeBottomPx: 60,
+      mobileChromeBottomPx: 60,
+      canvasBg: '#063B40',
+      previewPosition: 'center center',
+      canvasSpecLabel: '16:9 Executive Canvas • 2 Pages',
+      sandboxHint:
+        'Use the report tabs (Executive Dashboard / Product & Sales) or click bars to cross-filter regional SKU margins.',
+    },
     liveUrl:
       'https://app.powerbi.com/view?r=eyJrIjoiNTg1OTYwMWYtNTdiZi00YjU2LWI3ZWMtMjkxZGZlMGYwZTVkIiwidCI6IjE4YjExOTE3LTU2NGQtNDJhYi05M2M4LWMxY2JhZDlhNjRiMiJ9',
     liveCtaLabel: 'Open Full BI Report',
@@ -115,6 +153,16 @@ export const PROJECTS: ProjectSpec[] = [
     previewImage: '/images/dashboard-previews/Adaptive Weather Visuals.webp',
     embedUrl:
       'https://app.fabric.microsoft.com/view?r=eyJrIjoiNGQ0MzFkY2UtN2M1ZS00Mzg4LTk0YzAtZjc4MmVjMDhjY2ZhIiwidCI6IjE4YjExOTE3LTU2NGQtNDJhYi05M2M4LWMxY2JhZDlhNjRiMiJ9',
+    embedConfig: {
+      aspectRatio: 16 / 9,
+      chromeBottomPx: 60,
+      mobileChromeBottomPx: 60,
+      canvasBg: '#050810',
+      previewPosition: 'center center',
+      canvasSpecLabel: '16:9 Live Fabric Telemetry • Single Canvas',
+      sandboxHint:
+        'Select Ahmedabad, Aligarh, or Bangalore city cards inside the canvas to trigger live alert thresholds and AQI rules.',
+    },
     liveUrl:
       'https://app.fabric.microsoft.com/view?r=eyJrIjoiNGQ0MzFkY2UtN2M1ZS00Mzg4LTk0YzAtZjc4MmVjMDhjY2ZhIiwidCI6IjE4YjExOTE3LTU2NGQtNDJhYi05M2M4LWMxY2JhZDlhNjRiMiJ9',
     liveCtaLabel: 'Open Live Telemetry',
@@ -140,6 +188,16 @@ export const PROJECTS: ProjectSpec[] = [
     previewImage: '/images/dashboard-previews/Distribution & Trend Analysis.webp',
     embedUrl:
       'https://app.powerbi.com/view?r=eyJrIjoiNmE4MmRhMmItNTFlNC00MzMzLTkwZjQtNjc1NjEyZDI2ZTczIiwidCI6IjE4YjExOTE3LTU2NGQtNDJhYi05M2M4LWMxY2JhZDlhNjRiMiJ9&pageName=ReportSection',
+    embedConfig: {
+      aspectRatio: 16 / 9,
+      chromeBottomPx: 59,
+      mobileChromeBottomPx: 59,
+      canvasBg: '#16083D',
+      previewPosition: 'center center',
+      canvasSpecLabel: '16:9 Financial P&L Model • Single Canvas',
+      sandboxHint:
+        'Filter by Quarter (Qtr 1–4) or click monthly profit bars & state pins to isolate cyclical margin compression.',
+    },
     liveUrl:
       'https://app.powerbi.com/view?r=eyJrIjoiNmE4MmRhMmItNTFlNC00MzMzLTkwZjQtNjc1NjEyZDI2ZTczIiwidCI6IjE4YjExOTE3LTU2NGQtNDJhYi05M2M4LWMxY2JhZDlhNjRiMiJ9',
     liveCtaLabel: 'Open Financial Model',
@@ -252,6 +310,104 @@ function getPipelineIcon(icon: PipelineNode['icon']) {
 }
 
 /* ============================================================================
+ * PER-DASHBOARD ASPECT-LOCKED POWER BI EMBED STAGE (ZERO WHITE LETTERBOX)
+ * ========================================================================== */
+
+interface PowerBIEmbedFrameProps {
+  project: ProjectSpec;
+  src: string;
+  isLoaded?: boolean;
+  onLoad?: () => void;
+  variant: 'desktop' | 'fullscreen' | 'mobile';
+}
+
+/**
+ * Sizes and positions each Power BI / Fabric iframe independently according
+ * to the dashboard's native aspectRatio, bottom chrome height, and optional
+ * inset adjustments so no white vertical letterbox appears below the canvas.
+ */
+function PowerBIEmbedFrame({
+  project,
+  src,
+  isLoaded = true,
+  onLoad,
+  variant,
+}: PowerBIEmbedFrameProps) {
+  const cfg = project.embedConfig ?? DEFAULT_POWERBI_EMBED_CONFIG;
+  const bottomChromePx =
+    variant === 'mobile'
+      ? (cfg.mobileChromeBottomPx ?? cfg.chromeBottomPx)
+      : cfg.chromeBottomPx;
+  const padPercent = (100 / cfg.aspectRatio).toFixed(4);
+  const offset = cfg.iframeOffsetPx;
+
+  const boxStyle: React.CSSProperties =
+    variant === 'fullscreen'
+      ? {
+          width: `min(100%, calc((92vh - 108px - ${bottomChromePx}px) * ${cfg.aspectRatio}))`,
+          height: 0,
+          paddingBottom: `min(calc(92vh - 108px), calc(${padPercent}% + ${bottomChromePx}px))`,
+          backgroundColor: cfg.canvasBg,
+        }
+      : {
+          width: '100%',
+          height: 0,
+          paddingBottom: `calc(${padPercent}% + ${bottomChromePx}px)`,
+          backgroundColor: cfg.canvasBg,
+        };
+
+  const iframeStyle: React.CSSProperties | undefined = offset
+    ? {
+        top: offset.top ? `${offset.top}px` : 0,
+        right: offset.right ? `${offset.right}px` : 0,
+        bottom: offset.bottom ? `${offset.bottom}px` : 0,
+        left: offset.left ? `${offset.left}px` : 0,
+        width:
+          offset.left || offset.right
+            ? `calc(100% - ${(offset.left ?? 0) + (offset.right ?? 0)}px)`
+            : '100%',
+        height:
+          offset.top || offset.bottom
+            ? `calc(100% - ${(offset.top ?? 0) + (offset.bottom ?? 0)}px)`
+            : '100%',
+      }
+    : undefined;
+
+  return (
+    <div
+      className={
+        variant === 'desktop'
+          ? 'relative w-full overflow-hidden'
+          : 'flex flex-1 w-full h-full items-center justify-center overflow-hidden bg-[#050810] p-0 sm:p-2'
+      }
+      style={variant === 'desktop' ? { backgroundColor: cfg.canvasBg } : undefined}
+    >
+      <div className="relative overflow-hidden mx-auto" style={boxStyle}>
+        {!isLoaded && (
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-[#070B14] z-10">
+            <div className="w-8 h-8 rounded-full border-2 border-[#27CBCE]/30 border-t-[#8CF6F7] animate-spin" />
+            <p className="text-xs font-mono text-slate-400">
+              Initializing Power BI interactive canvas...
+            </p>
+          </div>
+        )}
+        <iframe
+          key={`${project.id}-${variant}`}
+          title={`${project.title} — Power BI Report`}
+          src={src}
+          onLoad={onLoad}
+          style={iframeStyle}
+          className="absolute inset-0 w-full h-full border-0"
+          allowFullScreen
+          loading="eager"
+          referrerPolicy="no-referrer-when-downgrade"
+        />
+      </div>
+    </div>
+  );
+}
+
+/* ============================================================================
  * MOBILE LIGHTBOX INSPECTOR MODAL (Full Resolution Zoom & Pan + Opt-in Live)
  * ========================================================================== */
 
@@ -265,11 +421,13 @@ interface ProjectVisualModalProps {
 function ProjectVisualModal({ project, onClose }: ProjectVisualModalProps) {
   const [zoom, setZoom] = useState<ZoomLevel>(1.75);
   const [showLiveEmbed, setShowLiveEmbed] = useState(false);
+  const [mobileIframeLoaded, setMobileIframeLoaded] = useState(false);
 
   useEffect(() => {
     if (project) {
       setZoom(1.75);
       setShowLiveEmbed(false);
+      setMobileIframeLoaded(false);
     }
   }, [project]);
 
@@ -327,16 +485,13 @@ function ProjectVisualModal({ project, onClose }: ProjectVisualModalProps) {
 
       {/* Main Viewport: Opt-in Live Embed OR Native Pan & Width-Scaled Zoom */}
       {showLiveEmbed && (project.embedUrl || project.liveUrl) ? (
-        <div className="relative flex-1 bg-black">
-          <iframe
-            src={project.embedUrl || project.liveUrl}
-            title={`${project.title} interactive view`}
-            className="h-full w-full border-0"
-            allowFullScreen
-            loading="eager"
-            referrerPolicy="no-referrer-when-downgrade"
-          />
-        </div>
+        <PowerBIEmbedFrame
+          project={project}
+          src={`${project.embedUrl || project.liveUrl}&navContentPaneEnabled=false`}
+          isLoaded={mobileIframeLoaded}
+          onLoad={() => setMobileIframeLoaded(true)}
+          variant="mobile"
+        />
       ) : (
         <div className="relative flex-1 overflow-auto overscroll-contain bg-[#050810] p-3">
           {/* Pan hint when zoomed */}
@@ -401,7 +556,10 @@ function ProjectVisualModal({ project, onClose }: ProjectVisualModalProps) {
           ) : (
             <button
               type="button"
-              onClick={() => setShowLiveEmbed(false)}
+              onClick={() => {
+                setShowLiveEmbed(false);
+                setMobileIframeLoaded(false);
+              }}
               className="min-h-[38px] rounded-xl border border-white/15 bg-white/10 px-3.5 text-xs font-semibold text-white cursor-pointer"
             >
               Back to HD Snapshot
@@ -412,7 +570,10 @@ function ProjectVisualModal({ project, onClose }: ProjectVisualModalProps) {
           {project.embedUrl && !showLiveEmbed && (
             <button
               type="button"
-              onClick={() => setShowLiveEmbed(true)}
+              onClick={() => {
+                setMobileIframeLoaded(false);
+                setShowLiveEmbed(true);
+              }}
               className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#27CBCE] to-[#8CF6F7] px-3.5 text-xs font-bold text-[#050810] shadow-[0_0_16px_rgba(39,203,206,0.5)] active:scale-[0.98] cursor-pointer"
             >
               <MonitorPlay className="h-4 w-4" />
@@ -495,7 +656,13 @@ function MobileProjectCard({ project, totalCount, onInspect }: MobileProjectCard
           aria-label={`Inspect ${project.title} dashboard in fullscreen zoom mode`}
           className="group relative block w-full overflow-hidden rounded-xl border border-white/15 bg-[#050810] text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#8CF6F7] cursor-pointer"
         >
-          <div className="relative aspect-[16/10] w-full">
+          <div
+            className="relative w-full"
+            style={{
+              aspectRatio: project.embedConfig ? String(project.embedConfig.aspectRatio) : '16 / 10',
+              backgroundColor: project.embedConfig?.canvasBg ?? '#050810',
+            }}
+          >
             <Image
               src={project.previewImage}
               alt={`${project.title} preview`}
@@ -504,7 +671,8 @@ function MobileProjectCard({ project, totalCount, onInspect }: MobileProjectCard
               quality={75}
               loading="lazy"
               decoding="async"
-              className="object-cover object-top transition-transform duration-300 group-active:scale-[1.02]"
+              style={{ objectPosition: project.embedConfig?.previewPosition ?? 'center top' }}
+              className="object-cover transition-transform duration-300 group-active:scale-[1.02]"
             />
             {/* Bottom gradient ensures action badge is always high-contrast */}
             <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/90 via-black/45 to-transparent" />
@@ -888,15 +1056,17 @@ function DesktopProjectsView() {
       );
     }
 
-    // Projects 01-03: Power BI Sandbox Stage
-    return (
+    // Projects 01-03: Power BI Sandbox Stage (Aspect-Locked per dashboard)
+    const embedCfg = activeProject.embedConfig ?? DEFAULT_POWERBI_EMBED_CONFIG;
+
+    const sandboxCard = (
       <div
         className={`relative flex flex-col bg-[#070B14] border border-white/10 rounded-2xl overflow-hidden shadow-[0_20px_60px_-20px_rgba(0,0,0,0.8)] ${
-          fullscreenMode ? 'h-full w-full' : 'h-full min-h-[540px]'
+          fullscreenMode ? 'h-full w-full' : 'w-full shrink-0'
         }`}
       >
         {/* Sandbox Chrome Bar */}
-        <div className="flex items-center justify-between gap-3 px-4 py-3 bg-[#0B1220]/95 border-b border-white/10">
+        <div className="flex items-center justify-between gap-3 px-4 py-3 bg-[#0B1220]/95 border-b border-white/10 shrink-0">
           <div className="flex items-center gap-2.5 min-w-0">
             <span className="inline-flex h-2 w-2 rounded-full bg-[#27CBCE] shadow-[0_0_8px_#27CBCE]" />
             <span className="text-xs font-mono uppercase tracking-wider text-slate-300 truncate font-medium">
@@ -905,6 +1075,18 @@ function DesktopProjectsView() {
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
+            {showInteractiveIframe && (
+              <button
+                type="button"
+                onClick={() => {
+                  setShowInteractiveIframe(false);
+                  setIframeLoaded(false);
+                }}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-xs font-medium text-slate-300 hover:text-white border border-white/10 transition-colors cursor-pointer"
+              >
+                <span>Preview</span>
+              </button>
+            )}
             <button
               type="button"
               onClick={() => setIsFullscreen((prev) => !prev)}
@@ -926,36 +1108,49 @@ function DesktopProjectsView() {
           </div>
         </div>
 
-        {/* Preview Image or Interactive Iframe */}
-        <div className="relative flex-1 bg-[#050810] overflow-hidden">
-          {showInteractiveIframe && activeProject.embedUrl ? (
-            <>
-              {!iframeLoaded && (
-                <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-[#070B14] z-10">
-                  <div className="w-8 h-8 rounded-full border-2 border-[#27CBCE]/30 border-t-[#8CF6F7] animate-spin" />
-                  <p className="text-xs font-mono text-slate-400">
-                    Initializing Power BI interactive canvas...
-                  </p>
-                </div>
-              )}
-              <iframe
-                key={activeProject.id}
-                title={`${activeProject.title} — Power BI Report`}
-                src={`${activeProject.embedUrl}&navContentPaneEnabled=false&transparent=1`}
-                onLoad={() => setIframeLoaded(true)}
-                className="w-full h-full border-0"
-                allowFullScreen
-              />
-            </>
-          ) : (
+        {/* Preview Image or Aspect-Locked Interactive Iframe */}
+        {showInteractiveIframe && activeProject.embedUrl ? (
+          <PowerBIEmbedFrame
+            project={activeProject}
+            src={`${activeProject.embedUrl}&navContentPaneEnabled=false&transparent=1`}
+            isLoaded={iframeLoaded}
+            onLoad={() => setIframeLoaded(true)}
+            variant={fullscreenMode ? 'fullscreen' : 'desktop'}
+          />
+        ) : (
+          <div
+            className={
+              fullscreenMode
+                ? 'flex-1 w-full bg-[#050810] flex items-center justify-center p-2 sm:p-4 overflow-hidden'
+                : 'relative w-full overflow-hidden'
+            }
+            style={!fullscreenMode ? { backgroundColor: embedCfg.canvasBg } : undefined}
+          >
             <div
-              className="group/stage relative w-full h-full flex flex-col items-center justify-center cursor-pointer"
-              onClick={() => setShowInteractiveIframe(true)}
+              className="group/stage relative overflow-hidden flex flex-col items-center justify-center cursor-pointer mx-auto"
+              style={
+                fullscreenMode
+                  ? {
+                      width: `min(100%, calc((92vh - 108px) * ${embedCfg.aspectRatio}))`,
+                      aspectRatio: String(embedCfg.aspectRatio),
+                      backgroundColor: embedCfg.canvasBg,
+                    }
+                  : {
+                      width: '100%',
+                      aspectRatio: String(embedCfg.aspectRatio),
+                      backgroundColor: embedCfg.canvasBg,
+                    }
+              }
+              onClick={() => {
+                setIframeLoaded(false);
+                setShowInteractiveIframe(true);
+              }}
             >
               <img
                 src={activeProject.previewImage}
                 alt={`${activeProject.title} preview`}
-                className="absolute inset-0 w-full h-full object-contain object-center transition-transform duration-700 group-hover/stage:scale-[1.02]"
+                style={{ objectPosition: embedCfg.previewPosition ?? 'center center' }}
+                className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover/stage:scale-[1.02]"
                 loading="lazy"
               />
               <div className="absolute inset-0 bg-black/45 group-hover/stage:bg-black/25 transition-colors duration-500" />
@@ -967,7 +1162,79 @@ function DesktopProjectsView() {
                 </span>
               </div>
             </div>
+          </div>
+        )}
+      </div>
+    );
+
+    if (fullscreenMode) {
+      return sandboxCard;
+    }
+
+    return (
+      <div className="flex flex-col h-full gap-4">
+        {sandboxCard}
+
+        {/* Obsidian Sandbox Telemetry & Interaction Companion Deck (balances left column cleanly) */}
+        <div className="flex-1 flex flex-col justify-between gap-4 p-5 rounded-2xl bg-[#090E1A]/90 border border-white/10 shadow-xl backdrop-blur-sm">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-[#27CBCE]/10 border border-[#27CBCE]/25 text-xs font-mono font-medium text-[#8CF6F7]">
+              <BarChart3 className="w-3.5 h-3.5" />
+              {embedCfg.canvasSpecLabel ?? '16:9 Interactive BI Canvas'}
+            </span>
+            <span
+              className={`inline-flex items-center gap-1.5 text-xs font-mono ${
+                showInteractiveIframe ? 'text-emerald-300' : 'text-slate-400'
+              }`}
+            >
+              <span
+                className={`h-1.5 w-1.5 rounded-full ${
+                  showInteractiveIframe ? 'bg-emerald-400 animate-pulse' : 'bg-slate-500'
+                }`}
+              />
+              {showInteractiveIframe ? 'Live Fabric Session Active' : 'HD Snapshot Standby'}
+            </span>
+          </div>
+
+          {embedCfg.sandboxHint && (
+            <p className="text-xs sm:text-sm text-slate-300/90 leading-relaxed font-sans">
+              {embedCfg.sandboxHint}
+            </p>
           )}
+
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-white/10">
+            <button
+              type="button"
+              onClick={() => {
+                if (showInteractiveIframe) {
+                  setShowInteractiveIframe(false);
+                  setIframeLoaded(false);
+                } else {
+                  setIframeLoaded(false);
+                  setShowInteractiveIframe(true);
+                }
+              }}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold border border-[#27CBCE]/35 bg-[#27CBCE]/10 text-[#8CF6F7] hover:bg-[#27CBCE]/20 transition-colors cursor-pointer"
+            >
+              <MonitorPlay className="w-3.5 h-3.5" />
+              {showInteractiveIframe ? 'Return to HD Preview' : 'Launch Interactive Canvas'}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                if (!showInteractiveIframe) {
+                  setIframeLoaded(false);
+                  setShowInteractiveIframe(true);
+                }
+                setIsFullscreen(true);
+              }}
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-300 hover:text-white transition-colors cursor-pointer"
+            >
+              <Maximize2 className="w-3.5 h-3.5 text-[#27CBCE]" />
+              <span>Inspect Fullscreen</span>
+            </button>
+          </div>
         </div>
       </div>
     );
