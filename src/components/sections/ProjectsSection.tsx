@@ -140,22 +140,16 @@ export const PROJECTS: ProjectSpec[] = [
     liveCtaLabel: 'Open Full BI Report',
     highlights: [
       {
-        tag: 'Macro ➔ Micro',
-        title: '2-Layer Dashboard Architecture',
+        tag: 'PRIMARY USP',
+        title: '2-Layer Macro to SKU Drilldown',
         description:
-          'Seamless two-tier navigation connecting high-level executive P&L summaries with granular SKU-level margin and volume drilldowns in two clicks.',
+          'Executive P&L summaries bridge down to micro-unit SKU margin leakage in two clicks with synchronized cross-filtering.',
       },
       {
-        tag: 'Star Schema',
-        title: 'Dimensional Relational Model',
+        tag: 'ARCHITECTURE',
+        title: 'High-Performance Star Schema',
         description:
-          'High-performance 1-to-many relationship topology across Sales, Customer, Geography, and Product dimensions for instantaneous cross-filtering.',
-      },
-      {
-        tag: 'DAX Logic',
-        title: 'Custom Margin Attribution',
-        description:
-          'Dynamic measures isolating localized margin leakage, distributor discounting erosion, and SKU volume vs price variance across retail channels.',
+          'Optimized 1-to-many dimensional data model delivering instantaneous DAX calculations across commercial retail volume.',
       },
     ],
   },
@@ -195,22 +189,16 @@ export const PROJECTS: ProjectSpec[] = [
     liveCtaLabel: 'Open Live Telemetry',
     highlights: [
       {
-        tag: 'Adaptive UX',
-        title: 'Conditional Formatting & Auto Color-Shift',
+        tag: 'PRIMARY USP',
+        title: 'Autonomous Color-Shifting UI',
         description:
-          'Dynamic UI engine that automatically morphs dashboard background hues and KPI cards (cool cyan to critical amber/crimson) as live weather & AQI cross safety thresholds.',
+          'Context-aware DAX rules dynamically mutate dashboard themes and visual alerts from calm teal to high-severity crimson as live thresholds breach.',
       },
       {
-        tag: 'Live Telemetry',
-        title: 'REST API Ingestion Pipeline',
+        tag: 'TELEMETRY',
+        title: 'Live REST API & SVG Gauges',
         description:
-          'Continuous automated Power Query (M) scheduled pipeline syncing live multi-city weather data (Temp, Humidity, Wind, AQI, PM2.5, UV) directly into Power BI.',
-      },
-      {
-        tag: 'Dynamic SVG',
-        title: 'DAX-Rendered SVG Visuals',
-        description:
-          'Real-time embedded SVG measures rendering responsive weather condition icons, AQI donut gauges, and automated driver hazard advisory banners.',
+          'Automated multi-city weather feed ingestion paired with embedded DAX vector gauges and real-time road hazard advisories.',
       },
     ],
   },
@@ -250,22 +238,16 @@ export const PROJECTS: ProjectSpec[] = [
     liveCtaLabel: 'Open Financial Model',
     highlights: [
       {
-        tag: 'Time Intelligence',
+        tag: 'PRIMARY USP',
         title: 'Cyclical Loss Spike Diagnostics',
         description:
-          'Time-intelligence variance modeling identifying acute quarterly profit collapses in May, July, September, and December where operational volume peaked but margins dipped.',
+          'Time-intelligence variance modeling isolating acute quarterly profit collapses in May, July, September & December across ₹2.13M volume.',
       },
       {
-        tag: 'Category Mix',
-        title: 'Multi-Category Margin Decomposition',
+        tag: 'MARGIN AUDIT',
+        title: 'Product Mix & Regional P&L Audit',
         description:
-          'Deep-dive portfolio audit across Clothing (62.6%), Electronics (20.6%), and Furniture (16.8%) revealing hidden product-line losses eating enterprise profit.',
-      },
-      {
-        tag: '₹2.13M OpEx Audit',
-        title: 'State-Level P&L Geography Audit',
-        description:
-          'Interactive geospatial audit correlating regional delivery routes and state-level profit contributions to eliminate loss-making distribution hubs.',
+          'Multi-category dissection across Clothing, Electronics, and Furniture mapping loss-making distribution routes and delivery nodes.',
       },
     ],
   },
@@ -301,22 +283,16 @@ export const PROJECTS: ProjectSpec[] = [
     liveCtaLabel: 'Launch Live Production App',
     highlights: [
       {
-        tag: 'Fraud Defense',
-        title: 'Fake-NDR Telemetry Audit',
+        tag: 'PRIMARY USP',
+        title: 'Autonomous Fake-NDR Fraud Defense',
         description:
-          'Scans courier timestamps and geo-coordinates to flag bogus "Customer Unavailable" attempts before packages get marked for Return-to-Origin.',
+          'Courier scan anomaly detection flagging unattempted "Door Locked" delivery claims in real time to intercept RTO losses.',
       },
       {
-        tag: 'Redis Queue',
-        title: 'Sub-Second Event Ingestion',
+        tag: 'RECOVERY ENGINE',
+        title: 'Sub-Second Redis & WhatsApp Pipeline',
         description:
-          'Event-driven Node.js & Redis pipeline processing high-frequency carrier webhooks with sub-250ms deduplication and priority routing.',
-      },
-      {
-        tag: '30%+ Recovery',
-        title: '1-Tap WhatsApp Location Recovery',
-        description:
-          'Autonomous WhatsApp conversational recovery collecting exact buyer GPS pins and reschedule slots to turn failed deliveries into successful orders.',
+          'Event-driven queue triggering 1-tap buyer pin drop and reschedule workflows for 30%+ COD delivery recovery.',
       },
     ],
     pipelineNodes: [
@@ -812,7 +788,7 @@ function MobileProjectCard({ project, totalCount, onInspect }: MobileProjectCard
           >
             <span className="inline-flex items-center gap-2">
               <Sparkles className="h-3.5 w-3.5 text-[#8CF6F7]" />
-              Dashboard Highlights ({project.highlights.length})
+              Key USPs ({project.highlights.slice(0, 2).length})
             </span>
             {highlightsExpanded ? (
               <ChevronUp className="h-4 w-4 text-slate-400" />
@@ -822,19 +798,19 @@ function MobileProjectCard({ project, totalCount, onInspect }: MobileProjectCard
           </button>
 
           {highlightsExpanded && (
-            <div className="mt-2.5 space-y-2">
-              {project.highlights.map((h, i) => (
+            <div className="mt-2.5 space-y-2.5">
+              {project.highlights.slice(0, 2).map((h) => (
                 <div
                   key={h.title}
-                  className="rounded-xl border border-white/10 bg-[#060B14] p-3 text-left"
+                  className="rounded-xl border border-white/10 bg-[#060B14] p-3.5 text-left"
                 >
-                  <div className="flex items-center justify-between gap-1 mb-1">
-                    <span className="text-xs font-bold text-white font-sans">{h.title}</span>
-                    <span className="text-[10px] font-mono font-bold text-[#27CBCE] px-1.5 py-0.5 rounded bg-[#27CBCE]/10 border border-[#27CBCE]/20">
-                      {h.tag ?? `0${i + 1}`}
-                    </span>
+                  <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-[#27CBCE]/10 border border-[#27CBCE]/20 text-[10px] font-mono font-bold text-[#27CBCE] uppercase mb-1.5">
+                    {h.tag}
                   </div>
-                  <p className="text-xs text-slate-300/85 leading-relaxed font-sans">
+                  <h4 className="text-sm font-bold text-white font-serif tracking-tight">
+                    {h.title}
+                  </h4>
+                  <p className="mt-1 text-xs text-slate-300/90 leading-relaxed font-sans">
                     {h.description}
                   </p>
                 </div>
@@ -1306,46 +1282,32 @@ function DesktopProjectsView() {
       <div className="flex flex-col h-full gap-4">
         {sandboxCard}
 
-        {/* Obsidian Sandbox Telemetry & Interaction Companion Deck (balances left column cleanly) */}
-        <div className="flex-1 flex flex-col justify-between gap-3 p-5 rounded-2xl bg-[#090E1A]/90 border border-white/10 shadow-xl backdrop-blur-sm">
-          {/* Deck Header: Title Badge + Active Session Indicator */}
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-[#27CBCE]/10 border border-[#27CBCE]/25 text-xs font-mono font-medium text-[#8CF6F7]">
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>Key Architecture &amp; Dashboard Highlights</span>
-            </span>
-            <span
-              className={`inline-flex items-center gap-1.5 text-xs font-mono ${
-                showInteractiveIframe ? 'text-emerald-300' : 'text-slate-400'
-              }`}
-            >
-              <span
-                className={`h-1.5 w-1.5 rounded-full ${
-                  showInteractiveIframe ? 'bg-emerald-400 animate-pulse' : 'bg-slate-500'
-                }`}
-              />
-              {showInteractiveIframe ? 'Live Fabric Session Active' : 'HD Snapshot Standby'}
+        {/* Key Dashboard Architectural USPs Deck (High Impact, Zero Clutter) */}
+        <div className="flex-1 flex flex-col justify-center p-5 sm:p-6 rounded-2xl bg-[#090E1A]/90 border border-white/10 shadow-xl backdrop-blur-sm">
+          {/* Eyebrow Header */}
+          <div className="flex items-center gap-2 mb-3.5">
+            <Sparkles className="w-4 h-4 text-[#27CBCE]" />
+            <span className="text-xs font-mono font-bold uppercase tracking-widest text-[#8CF6F7]">
+              Key Architectural USPs
             </span>
           </div>
 
-          {/* 3-Column Highlights Grid */}
+          {/* 1 or 2 Large-Scale USP Cards */}
           {activeProject.highlights && activeProject.highlights.length > 0 && (
-            <div className="grid grid-cols-3 gap-3 my-auto">
-              {activeProject.highlights.map((h, i) => (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {activeProject.highlights.slice(0, 2).map((h) => (
                 <div
                   key={h.title}
-                  className="group relative flex flex-col justify-between p-3.5 rounded-xl bg-[#0B1220]/95 border border-white/10 hover:border-[#27CBCE]/40 transition-all hover:bg-[#0E1729]"
+                  className="group relative flex flex-col justify-between p-5 rounded-xl bg-gradient-to-br from-[#0C1425] to-[#070C16] border border-white/10 hover:border-[#27CBCE]/50 transition-all shadow-lg"
                 >
                   <div>
-                    <div className="flex items-center justify-between gap-1 mb-1.5">
-                      <span className="text-[10px] font-mono tracking-wider text-[#27CBCE] font-bold uppercase px-1.5 py-0.5 rounded bg-[#27CBCE]/10 border border-[#27CBCE]/20">
-                        {h.tag ?? `0${i + 1}`}
-                      </span>
+                    <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#27CBCE]/10 border border-[#27CBCE]/25 text-[11px] font-mono font-bold tracking-wider text-[#27CBCE] uppercase mb-2.5">
+                      {h.tag}
                     </div>
-                    <h4 className="text-xs font-bold text-white tracking-tight leading-snug font-sans">
+                    <h4 className="text-base sm:text-lg lg:text-xl font-bold text-white tracking-tight leading-snug font-serif group-hover:text-[#8CF6F7] transition-colors">
                       {h.title}
                     </h4>
-                    <p className="text-[11px] text-slate-300/85 mt-1.5 leading-relaxed font-sans line-clamp-3">
+                    <p className="mt-2 text-xs sm:text-[13px] text-slate-300/90 leading-relaxed font-sans">
                       {h.description}
                     </p>
                   </div>
@@ -1353,40 +1315,6 @@ function DesktopProjectsView() {
               ))}
             </div>
           )}
-
-          <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-white/10">
-            <button
-              type="button"
-              onClick={() => {
-                if (showInteractiveIframe) {
-                  setShowInteractiveIframe(false);
-                  setIframeLoaded(false);
-                } else {
-                  setIframeLoaded(false);
-                  setShowInteractiveIframe(true);
-                }
-              }}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold border border-[#27CBCE]/35 bg-[#27CBCE]/10 text-[#8CF6F7] hover:bg-[#27CBCE]/20 transition-colors cursor-pointer"
-            >
-              <MonitorPlay className="w-3.5 h-3.5" />
-              {showInteractiveIframe ? 'Return to HD Preview' : 'Launch Interactive Canvas'}
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                if (!showInteractiveIframe) {
-                  setIframeLoaded(false);
-                  setShowInteractiveIframe(true);
-                }
-                setIsFullscreen(true);
-              }}
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-300 hover:text-white transition-colors cursor-pointer"
-            >
-              <Maximize2 className="w-3.5 h-3.5 text-[#27CBCE]" />
-              <span>Inspect Fullscreen</span>
-            </button>
-          </div>
         </div>
       </div>
     );
