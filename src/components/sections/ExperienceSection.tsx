@@ -8,7 +8,7 @@ export const experienceTimeline = [
   {
     title: "AI Analyst — Multimodal Evaluation & Prompt Engineering",
     company: "Innodata Inc., Noida (Remote)",
-    duration: "Jan 2026 – Present",
+    duration: "Jan 2026 – Jun 2026",
     summary:
       "Assessed multimodal model performance against defined business and quality rubrics to identify output gaps and logic failures.",
     achievements: [
@@ -247,7 +247,7 @@ export default function ExperienceSection() {
           
           {/* Right Column - Timeline */}
           <div className="lg:w-[65%] xl:w-[68%]">
-            <div className="relative space-y-6 sm:space-y-12 sm:space-y-16">
+            <div className="relative space-y-6 sm:space-y-16">
               {/* Timeline line - aligned with dots */}
               <div className="absolute left-[21px] sm:left-[31px] top-8 bottom-0 w-px bg-gradient-to-b from-accent-cyan/40 via-accent-cyan/15 to-transparent hidden sm:block">
                 {/* Dynamic Progress Spark */}
